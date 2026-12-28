@@ -5,92 +5,223 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="GalleyOS">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#0d0d0f">
     <link rel="manifest" href="/manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SkyServe Experimental V1.27</title>
+    <title>SkyServe V1.29</title>
     <meta name="author" content="Joseph Midnight - Noktomezo">
     <style>
         :root {
-            --bg: #121212; --card: #1e1e1e; --text: #ffffff;
+            --bg: #0d0d0f; --card: #1c1c1e; --text: #f5f5f7;
             --accent: #3498db; --aa-red: #c3002f; --dl-blue: #003366; --ua-blue: #005daa; --ac-red: #d82f2e;
-            --order-green: #2ecc71; --btn-gray: #3a3a3a; --modifier: #f1c40f; --meal-orange: #d35400;
+            --order-green: #2ecc71; --btn-gray: #2c2c2e; --modifier: #f1c40f; --meal-orange: #e67e22;
+            --hairline: rgba(255, 255, 255, 0.08);
         }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; user-select: none; padding-bottom: 100px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg); color: var(--text); margin: 0; user-select: none; padding-bottom: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
         
-        .header { padding: 15px; background: var(--card); border-bottom: 1px solid #333; text-align: center; position: sticky; top: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+        /* Frosted Glass Header */
+        .header {
+            padding: 14px 15px 12px;
+            background: rgba(24, 24, 27, 0.82);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--hairline);
+            text-align: center; position: sticky; top: 0; z-index: 10;
+            display: flex; flex-direction: column; align-items: center;
+        }
         
-        .home-btn { background: var(--bg); border: 1px solid #444; color: white; width: 34px; height: 34px; border-radius: 8px; display: inline-flex; justify-content: center; align-items: center; font-size: 18px; font-weight: 900; text-decoration: none; position: absolute; left: 15px; top: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-        .home-btn::after { content: '✈'; position: absolute; font-size: 9px; bottom: -1px; right: 2px; opacity: 0.3; transform: rotate(-45deg); }
+        .home-btn {
+            background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: white;
+            width: 34px; height: 34px; border-radius: 10px;
+            display: inline-flex; justify-content: center; align-items: center;
+            font-size: 18px; font-weight: 900; text-decoration: none;
+            position: absolute; left: 15px; top: 12px; transition: transform 0.1s ease;
+        }
+        .home-btn::after { content: '✈'; position: absolute; font-size: 9px; bottom: -1px; right: 2px; opacity: 0.35; transform: rotate(-45deg); }
+        .home-btn:active { transform: scale(0.94); }
         
-        .carrier-toggles { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-        .carrier-btn { padding: 8px 12px; border-radius: 20px; border: none; font-weight: bold; font-size: 11px; opacity: 0.4; color: white; cursor: pointer; }
-        .carrier-btn.active { opacity: 1; transform: scale(1.05); border: 1px solid white; }
-        .aa { background: var(--aa-red); } .dl { background: var(--dl-blue); } .ua { background: var(--ua-blue); } .ac { background: var(--ac-red); }
+        /* Segmented Control for Carrier Toggles */
+        .carrier-toggles {
+            display: inline-flex; justify-content: center; gap: 4px; margin-top: 10px;
+            background: rgba(0, 0, 0, 0.45); padding: 4px; border-radius: 99px;
+            border: 1px solid var(--hairline);
+        }
+        .carrier-btn {
+            padding: 6px 16px; border-radius: 99px; border: none;
+            font-weight: 700; font-size: 11px; letter-spacing: 0.4px;
+            background: transparent; color: #8e8e93; cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+        .carrier-btn:active { transform: scale(0.95); }
+        .carrier-btn.active { color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+        .carrier-btn.aa.active { background: var(--aa-red); }
+        .carrier-btn.dl.active { background: var(--dl-blue); }
+        .carrier-btn.ua.active { background: var(--ua-blue); }
+        .carrier-btn.ac.active { background: var(--ac-red); }
         
-        /* Font Button CSS Fix */
-        .font-btn { background:none; border:1px solid #888; color:#888; border-radius:50%; width:26px; height:26px; font-size:11px; margin-left:8px; vertical-align: middle; font-weight:bold; transition: 0.2s; cursor: pointer; }
-        body.large-font .font-btn { background: var(--accent); color: white; border-color: white; } 
+        /* Header Utility Buttons */
+        .hdr-btn {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid var(--hairline);
+            color: var(--text); border-radius: 8px; padding: 6px 12px;
+            font-weight: 700; font-size: 12px; transition: transform 0.1s ease, background 0.15s ease; cursor: pointer;
+        }
+        .hdr-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.14); }
+        .font-btn {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid var(--hairline); color: #aaa;
+            border-radius: 50%; width: 28px; height: 28px; font-size: 11px;
+            margin-left: 6px; vertical-align: middle; font-weight: bold; transition: 0.2s; cursor: pointer;
+        }
+        body.large-font .font-btn { background: var(--accent); color: white; border-color: transparent; } 
         body.large-font .pax-name { font-size: clamp(14px, 4vw, 18px); color: #ffffff; font-weight: bold; }
 
-        .inventory-bar { display: flex; justify-content: space-around; background: #222; padding: 10px; border-bottom: 1px solid #333; font-size: 12px; }
-        .inv-count { font-weight: bold; color: var(--order-green); font-size: 14px; margin-left: 5px; }
-        .global-controls { display: flex; justify-content: center; align-items: center; gap: 10px; background: #252525; padding: 8px; font-size: 11px; }
+        .inventory-bar {
+            display: flex; justify-content: space-around; align-items: center;
+            background: #161618; padding: 10px; border-bottom: 1px solid var(--hairline); font-size: 12px; color: #bbb;
+        }
+        .inv-count { font-weight: bold; color: var(--order-green); font-size: 14px; margin-left: 4px; }
+        .global-controls {
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            background: #141416; padding: 8px 10px; font-size: 11px; border-bottom: 1px solid var(--hairline);
+        }
         
-        .cabin { padding: 8px; max-width: 600px; width: 100%; margin: 0 auto; display: block; box-sizing: border-box; }
-        .row { display: flex; justify-content: space-between; align-items: stretch; margin-bottom: 12px; width: 100%; gap: 6px; }
+        /* Softer Cabin & Seat Cards */
+        .cabin { padding: 10px 8px; max-width: 600px; width: 100%; margin: 0 auto; display: block; box-sizing: border-box; }
+        .row { display: flex; justify-content: space-between; align-items: stretch; margin-bottom: 10px; width: 100%; gap: 6px; }
         
-        .seat { flex: 1; min-width: 0; min-height: 115px; background: #2a2a2a; border-radius: 10px; display: flex; flex-direction: column; padding: 6px; border: 1px solid #444; box-sizing: border-box; transition: 0.2s; cursor: pointer; }
-        .seat.has-order { border-color: var(--order-green); background: #1a241a; }
-        .seat.status-sleep { background: #111; border-color: #555; opacity: 0.7; }
-        .status-icon { font-size: clamp(24px, 8vw, 36px); text-align: center; margin-top: 15px; opacity: 0.8; }
+        .seat {
+            flex: 1; min-width: 0; min-height: 115px;
+            background: var(--card); border-radius: 14px;
+            display: flex; flex-direction: column; padding: 8px;
+            border: 1px solid var(--hairline); box-sizing: border-box;
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+        .seat:active { transform: scale(0.96); }
+        .seat.has-order {
+            border-color: rgba(46, 204, 113, 0.45);
+            background: rgba(46, 204, 113, 0.11);
+            box-shadow: inset 0 0 14px rgba(46, 204, 113, 0.08);
+        }
+        .seat.status-sleep { background: #131315; border-color: rgba(255, 255, 255, 0.04); opacity: 0.6; }
+        .status-icon { font-size: clamp(24px, 8vw, 36px); text-align: center; margin-top: 15px; opacity: 0.85; }
         
-        /* Aisle is empty and flexible */
-        .aisle { width: 30px; flex-shrink: 0; }
+        .aisle { width: 28px; flex-shrink: 0; }
         
-        .seat-label { font-weight: bold; color: var(--accent); font-size: clamp(14px, 4.5vw, 20px); }
-        .pax-name { font-size: clamp(12px, 3.5vw, 16px); font-weight: bold; color: #ccc; text-align: right; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .order-display { font-size: clamp(10px, 3.5vw, 15px); margin-top: 4px; line-height: 1.2; color: #ddd; transition: 0.2s; word-wrap: break-word; }
+        .seat-label { font-weight: 800; color: #5dade2; font-size: clamp(14px, 4.5vw, 19px); }
+        .pax-name { font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; color: #e5e5ea; text-align: right; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 4px; }
+        .order-display { font-size: clamp(10px, 3.5vw, 14px); margin-top: 6px; line-height: 1.3; color: #d1d1d6; transition: 0.2s; word-wrap: break-word; }
         
-        /* Flexbox Panel Polish */
-        .panel { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-radius: 20px 20px 0 0; transform: translateY(100%); transition: 0.3s; z-index: 100; max-height: 85vh; display: flex; flex-direction: column; }
+        /* Frosted Glass Bottom Sheet with Grab Handle */
+        .panel {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(28, 28, 30, 0.88);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px 22px 0 0;
+            transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 100; max-height: 85vh; display: flex; flex-direction: column;
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.6);
+        }
+        .panel::before {
+            content: ''; display: block; width: 38px; height: 4px;
+            background: rgba(255, 255, 255, 0.22); border-radius: 99px;
+            margin: 10px auto 2px auto; flex-shrink: 0;
+        }
         .panel.open { transform: translateY(0); }
-        .panel-scroll { padding: 15px; overflow-y: auto; flex: 1; }
-        .panel-footer { padding: 15px; background: var(--card); border-top: 1px solid #333; display: flex; flex-direction: column; gap: 5px; }
+        .panel-scroll { padding: 12px 15px 15px; overflow-y: auto; flex: 1; }
+        .panel-footer {
+            padding: 12px 15px 16px; background: rgba(22, 22, 24, 0.75);
+            border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 6px;
+        }
         
-        .overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.85); display: none; z-index: 90; }
-        .mod-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; width: 90%; max-width: 320px; border-radius: 15px; padding: 15px; z-index: 110; visibility: hidden; opacity: 0; border: 2px solid var(--accent); transition: 0.2s; max-height: 80vh; overflow-y: auto; }
+        .overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); display: none; z-index: 90; }
+        .mod-panel {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(28, 28, 30, 0.94);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            width: 90%; max-width: 320px; border-radius: 18px; padding: 18px; z-index: 110;
+            visibility: hidden; opacity: 0; border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); transition: 0.2s; max-height: 80vh; overflow-y: auto;
+        }
         .mod-panel.active { visibility: visible !important; opacity: 1 !important; }
         
-        .stepper-row { display: flex; align-items: center; justify-content: space-between; background: #34495e; margin-bottom: 6px; padding: 8px; border-radius: 8px; }
-        .step-btn { background: #1e1e1e; color: white; border: 1px solid #555; width: 35px; height: 35px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+        .stepper-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.06); border: 1px solid var(--hairline);
+            margin-bottom: 8px; padding: 8px 10px; border-radius: 12px;
+        }
+        .step-btn {
+            background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .step-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.18); }
+
+        /* Tappable Row Inputs */
+        .row-input {
+            width: 48px; margin: 0 8px; padding: 4px 0; text-align: center;
+            background: rgba(0, 0, 0, 0.35); border: 1px solid var(--hairline);
+            border-radius: 8px; color: var(--accent); font-weight: bold; font-size: 18px;
+            outline: none; -moz-appearance: textfield;
+        }
+        .row-input:focus { border-color: var(--accent); }
+        .row-input::-webkit-outer-spin-button,
+        .row-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         
-        .menu-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-        .menu-item { flex: 0 0 48%; background: var(--btn-gray); padding: 14px 2px; border-radius: 8px; text-align: center; font-size: 11px; border: none; color: white; font-weight: bold; cursor: pointer; }
+        /* Sleek Tinted Dark Menu Buttons */
+        .menu-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+        .menu-item {
+            flex: 0 0 48%; background: rgba(255, 255, 255, 0.07);
+            padding: 13px 4px; border-radius: 11px; text-align: center;
+            font-size: 12px; border: 1px solid var(--hairline); color: #f2f2f7;
+            font-weight: 700; cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
         .menu-item.small { flex: 0 0 31%; }
-        .menu-item:active { background: #555; }
-        .folder-btn { background: #2980b9; } 
-        .direct-btn { background: #27ae60; } 
-        .meal-btn { background: var(--meal-orange); }
+        .menu-item:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.14); }
+        .folder-btn { background: rgba(52, 152, 219, 0.16); color: #5dade2; border-color: rgba(52, 152, 219, 0.32); } 
+        .direct-btn { background: rgba(46, 204, 113, 0.16); color: #58d68d; border-color: rgba(46, 204, 113, 0.32); } 
+        .meal-btn { background: rgba(230, 126, 34, 0.16); color: #f5b041; border-color: rgba(230, 126, 34, 0.32); }
         
-        .close-btn { background: var(--order-green); padding: 16px; border-radius: 12px; border: none; font-weight: bold; width: 100%; margin-top: 15px; color: black; cursor: pointer; }
-        .back-btn { background: #555; padding: 12px; border-radius: 8px; border: none; font-weight: bold; width: 100%; margin-bottom: 10px; color: white; cursor: pointer; }
+        .close-btn {
+            background: var(--order-green); padding: 15px; border-radius: 12px; border: none;
+            font-weight: 800; font-size: 14px; width: 100%; margin-top: 12px; color: #09140d;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(46, 204, 113, 0.25);
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+        .close-btn:active { transform: scale(0.97); opacity: 0.9; }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.09); border: 1px solid var(--hairline);
+            padding: 11px; border-radius: 10px; font-weight: bold; width: 100%;
+            margin-bottom: 10px; color: white; cursor: pointer; transition: transform 0.1s ease;
+        }
+        .back-btn:active { transform: scale(0.97); }
         
         /* History Pills */
-        .history-tag { background: #333; border: 1px solid #555; color: #ddd; padding: 6px 12px; border-radius: 15px; font-size: 11px; cursor: pointer; white-space: nowrap; font-weight: bold; }
+        .history-tag {
+            background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline);
+            color: #e5e5ea; padding: 6px 12px; border-radius: 99px;
+            font-size: 11px; cursor: pointer; white-space: nowrap; font-weight: 700;
+            transition: transform 0.1s ease;
+        }
+        .history-tag:active { transform: scale(0.95); }
 
         body.large-font .order-display { font-size: clamp(14px, 5vw, 22px); margin-top: 6px; line-height: 1.4; color: #ffffff; font-weight: 500; }
     </style>
 </head>
 <body>
     <div id="overlay" class="overlay" onclick="closeMod(); closePanel();"></div>
-    <div id="side-indicator" style="position: fixed; top: 0; left: 0; bottom: 0; width: 6px; z-index: 1000; background-color: var(--aa-red); transition: background-color 0.3s;"></div>
+    <div id="side-indicator" style="position: fixed; top: 0; left: 0; bottom: 0; width: 4px; z-index: 1000; background-color: var(--aa-red); transition: background-color 0.3s;"></div>
     
     <div id="mod-info" class="mod-panel">
         <h3 style="color: var(--accent); margin-top:0; text-align:center;">SkyServe FAQ</h3>
         <div style="font-size: 13px; line-height: 1.5; margin-bottom: 15px; color: #ddd;">
-            <p><strong style="color:var(--accent)">📐 Layout:</strong> Tap <strong>LAYOUT</strong> to set rows and pattern (1x2 regional, 2x2 mainline).</p>
+            <p><strong style="color:var(--accent)">📐 Layout:</strong> Tap <strong>LAYOUT</strong> to set Start/End rows, pick 1x2, 2x2, or 3x3, or tap a <strong>Quick Preset</strong> for instant redraw.</p>
+            <p><strong style="color:var(--modifier)">⭐ VIP Status:</strong> Type a passenger's name to reveal airline-specific status buttons that add a gold badge to their seat card.</p>
             <p><strong style="color:var(--modifier)">🍸 Mixers:</strong> Tap a liquor, then <strong>Mixer</strong>. The title will prompt you to select a soda or juice to bundle.</p>
             <p><strong style="color:var(--order-green)">📱 Auto-Save:</strong> Every change is saved locally. Data only clears when you hit <strong>NEW FLIGHT</strong>.</p>
             <p><strong style="color:#888">💤 Statuses:</strong> Mark seats as sleeping/skipped to clear them visually.</p>
@@ -105,41 +236,50 @@
         <div style="font-size:12px; color:#aaa; margin-bottom: 5px; text-transform: uppercase;">Your Section</div>
         <div class="stepper-row" style="margin-bottom: 6px;">
             <span>Start Row</span>
-            <div>
+            <div style="display:flex; align-items:center;">
                 <button class="step-btn" onclick="adjStart(-1)">-</button>
-                <span id="v-start" style="margin:0 15px; font-weight:bold; color:var(--accent); font-size: 18px;">1</span>
+                <input type="number" id="v-start" class="row-input" inputmode="numeric" min="1" max="60" value="1" onchange="syncRows('start')" onfocus="this.select()">
                 <button class="step-btn" onclick="adjStart(1)">+</button>
             </div>
         </div>
         <div class="stepper-row" style="margin-bottom: 15px;">
             <span>End Row</span>
-            <div>
+            <div style="display:flex; align-items:center;">
                 <button class="step-btn" onclick="adjEnd(-1)">-</button>
-                <span id="v-end" style="margin:0 15px; font-weight:bold; color:var(--accent); font-size: 18px;">4</span>
+                <input type="number" id="v-end" class="row-input" inputmode="numeric" min="1" max="60" value="4" onchange="syncRows('end')" onfocus="this.select()">
                 <button class="step-btn" onclick="adjEnd(1)">+</button>
             </div>
         </div>
         
         <div style="font-size:12px; color:#aaa; margin-bottom: 5px; text-transform: uppercase;">Seat Pattern</div>
-        <div class="menu-grid" style="margin-bottom: 15px;">
+        <div class="menu-grid" style="margin-bottom: 14px;">
             <button id="pat-1x2" class="menu-item small" onclick="setPattern('1x2')">1x2</button>
             <button id="pat-2x2" class="menu-item small" onclick="setPattern('2x2')">2x2</button>
             <button id="pat-3x3" class="menu-item small" onclick="setPattern('3x3')">3x3</button>
         </div>
+
+        <div style="font-size:12px; color:#aaa; margin-bottom: 5px; text-transform: uppercase;">Quick Presets</div>
+        <div class="menu-grid" style="margin-bottom: 15px;">
+            <button class="menu-item small folder-btn" onclick="applyPreset('1x2', 1, 4)">FC 1–4</button>
+            <button class="menu-item small folder-btn" onclick="applyPreset('1x2', 1, 2)">FC 1–2</button>
+            <button class="menu-item small folder-btn" onclick="applyPreset('2x2', 8, 23)">2x2 • 8–23</button>
+        </div>
+
         <button class="close-btn" style="background:var(--order-green); color:black;" onclick="applyLayout()">APPLY & REDRAW</button>
     </div>
   
-   <div id="mod-coffee" class="mod-panel">
+    <div id="mod-coffee" class="mod-panel">
         <h3 id="hot-title" style="text-align:center; color: var(--modifier); margin-top:0;">Prep</h3>
-        <button id="hot-plain-btn" onclick="saveHotDrink(true)" style="width:100%; padding:12px; margin-bottom:10px; background:#111; color:white; border:1px solid #555; border-radius:8px; cursor: pointer; font-weight: bold;">BLACK</button>
+        <button id="decaf-btn" onclick="toggleDecaf()" style="width:100%; padding:11px; margin-bottom:10px; background:rgba(255,255,255,0.06); color:#aaa; border:1px solid var(--hairline); border-radius:10px; cursor: pointer; font-weight: bold; display:none; transition: 0.15s;">DECAF</button>
+        <button id="hot-plain-btn" onclick="saveHotDrink(true)" style="width:100%; padding:12px; margin-bottom:10px; background:rgba(255,255,255,0.06); color:white; border:1px solid var(--hairline); border-radius:10px; cursor: pointer; font-weight: bold;">BLACK</button>
         
-        <button id="cold-brew-btn" onclick="addColdBrew()" style="width:100%; padding:12px; margin-bottom:10px; background:#2980b9; color:white; border:none; border-radius:8px; cursor: pointer; font-weight: bold; display:none;">COLD BREW</button>
+        <button id="cold-brew-btn" onclick="addColdBrew()" style="width:100%; padding:12px; margin-bottom:10px; background:rgba(52,152,219,0.2); color:#5dade2; border:1px solid rgba(52,152,219,0.35); border-radius:10px; cursor: pointer; font-weight: bold; display:none;">COLD BREW</button>
         
         <div class="stepper-row"><span>Creamers</span><div><button class="step-btn" onclick="adj('c',-1)">-</button><span id="v-c" style="margin:0 15px; font-weight:bold; color:var(--modifier);">0</span><button class="step-btn" onclick="adj('c',1)">+</button></div></div>
         <div class="stepper-row"><span>Sugars</span><div><button class="step-btn" onclick="adj('sg',-1)">-</button><span id="v-sg" style="margin:0 15px; font-weight:bold; color:var(--modifier);">0</span><button class="step-btn" onclick="adj('sg',1)">+</button></div></div>
         <div class="stepper-row"><span>Sweetener</span><div><button class="step-btn" onclick="adj('sw',-1)">-</button><span id="v-sw" style="margin:0 15px; font-weight:bold; color:var(--modifier);">0</span><button class="step-btn" onclick="adj('sw',1)">+</button></div></div>
-        <button class="close-btn" style="background:var(--modifier); color:black;" onclick="saveHotDrink(false)">ADD DRINK</button>
-        <button class="close-btn" style="background:#c0392b; color:white; margin-top:10px;" onclick="closeMod()">CANCEL</button>
+        <button class="close-btn" style="background:var(--modifier); color:black; box-shadow:none;" onclick="saveHotDrink(false)">ADD DRINK</button>
+        <button class="close-btn" style="background:rgba(231,76,60,0.18); color:#ec7063; border:1px solid rgba(231,76,60,0.35); box-shadow:none; margin-top:10px;" onclick="closeMod()">CANCEL</button>
     </div>
 
     <div id="mod-gen" class="mod-panel">
@@ -150,9 +290,9 @@
     <div class="header">
         <a href="../index.html" class="home-btn">G</a>
         <div>
-            <button onclick="openLayoutMod()" style="background:#333; border:1px solid #555; color:white; border-radius:6px; padding:6px 12px; font-weight:bold; font-size:12px; transition:0.2s; cursor: pointer;">LAYOUT ▼</button>
+            <button onclick="openLayoutMod()" class="hdr-btn">LAYOUT ▼</button>
             <button onclick="toggleFont()" id="font-btn" class="font-btn">A+</button>
-            <button onclick="document.getElementById('mod-info').classList.add('active'); document.getElementById('overlay').style.display = 'block';" style="background:none; border:1px solid #888; color:#888; border-radius:50%; width:26px; height:26px; font-size:12px; margin-left:4px; vertical-align: middle; cursor:pointer; font-weight: bold;">?</button>
+            <button onclick="document.getElementById('mod-info').classList.add('active'); document.getElementById('overlay').style.display = 'block';" class="font-btn" style="margin-left:4px;">?</button>
         </div>
         <div class="carrier-toggles">
             <button class="carrier-btn aa active" onclick="setCarrier('AA')">AA</button>
@@ -165,21 +305,21 @@
     <div id="inv-bar" class="inventory-bar" style="display:none;">
         <div><span id="lblA">Meal A: </span><span id="cA" class="inv-count">7</span></div>
         <div><span id="lblB">Meal B: </span><span id="cB" class="inv-count">5</span></div>
-        <button onclick="setInv()" style="background:none; border:none; color:#888; font-size:10px; cursor: pointer; font-weight: bold;">[EDIT]</button>
+        <button onclick="setInv()" style="background:rgba(255,255,255,0.07); border:1px solid var(--hairline); border-radius:6px; padding:4px 8px; color:#ccc; font-size:10px; cursor: pointer; font-weight: bold;">EDIT</button>
     </div>
 
     <div class="global-controls">
-        <span><input type="checkbox" id="mTog" onchange="togMeal()"> Meals</span>
-        <button onclick="togRev()" style="background:#34495e; border:none; color:white; font-size:10px; border-radius:4px; padding:4px 10px; font-weight:bold; cursor: pointer;">↕️ REVERSE</button>
-        <button onclick="resetAll()" style="background:#c0392b; border:none; color:white; font-size:10px; border-radius:4px; padding:4px 10px; font-weight:bold; cursor: pointer;">NEW FLIGHT</button>
+        <span style="color:#ccc; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="mTog" onchange="togMeal()"> Meals</span>
+        <button onclick="togRev()" style="background:rgba(255,255,255,0.08); border:1px solid var(--hairline); color:#e5e5ea; font-size:10px; border-radius:7px; padding:5px 10px; font-weight:bold; cursor: pointer;">↕️ REVERSE</button>
+        <button onclick="resetAll()" style="background:rgba(231,76,60,0.16); border:1px solid rgba(231,76,60,0.32); color:#ec7063; font-size:10px; border-radius:7px; padding:5px 10px; font-weight:bold; cursor: pointer;">NEW FLIGHT</button>
     </div>
 
     <div class="cabin" id="cabin-map"></div>
 
     <div id="order-panel" class="panel">
         <div class="panel-scroll">
-            <h2 id="p-title" style="margin:0; transition: color 0.3s;">Seat</h2>
-            <input type="text" id="p-name" placeholder="Pax Name" oninput="checkNameInput()" style="width:100%; padding:12px; margin:10px 0 5px 0; background:#333; color:white; border:none; border-radius:8px; box-sizing:border-box;">
+            <h2 id="p-title" style="margin:0; transition: color 0.3s; font-size:20px;">Seat</h2>
+            <input type="text" id="p-name" placeholder="Pax Name" autocorrect="off" spellcheck="false" autocapitalize="words" oninput="checkNameInput()" style="width:100%; padding:12px; margin:10px 0 6px 0; background:rgba(0,0,0,0.35); color:white; border:1px solid var(--hairline); border-radius:10px; box-sizing:border-box; font-size:14px; outline:none;">
             
             <!-- Dynamic Status Grid -->
             <div id="pax-status-row" style="display: none; gap: 5px; margin-bottom: 10px; overflow-x: auto;">
@@ -189,22 +329,22 @@
             <div id="current-orders-list" style="margin-bottom: 10px;"></div>
             
             <div id="m-ui" style="display:none;">
-                <div style="font-size:10px; color:#888; margin:10px 0 5px 0;">🍱 FOOD</div>
+                <div style="font-size:10px; color:#8e8e93; margin:10px 0 6px 0; letter-spacing:1px; font-weight:700;">🍱 FOOD</div>
                 <div class="menu-grid" style="margin-bottom: 15px;">
                     <button id="bA" class="menu-item meal-btn" onclick="addMeal('A')">Meal A</button>
                     <button id="bB" class="menu-item meal-btn" onclick="addMeal('B')">Meal B</button>
-                    <button class="menu-item" style="background:#7f8c8d;" onclick="addOrder('No Meal ⛔')">No Meal ⛔</button>
-                    <button class="menu-item" style="background:#8e44ad;" onclick="addOrder('Snacks')">Snacks</button>
+                    <button class="menu-item" style="background:rgba(231,76,60,0.14); color:#ec7063; border-color:rgba(231,76,60,0.3);" onclick="addOrder('No Meal ⛔')">No Meal ⛔</button>
+                    <button class="menu-item" style="background:rgba(155,89,182,0.16); color:#c39bd3; border-color:rgba(155,89,182,0.32);" onclick="addOrder('Snacks')">Snacks</button>
                 </div>
             </div>
             
-            <div style="display:flex; gap:10px; margin-bottom: 15px;">
-                <button onclick="setSeatStatus('sleep')" style="flex:1; padding:12px; border-radius:8px; border:1px solid #555; background:#111; color:white; font-weight:bold; cursor: pointer;">💤 Sleeping</button>
-                <button onclick="setSeatStatus('skip')" style="flex:1; padding:12px; border-radius:8px; border:none; background:#34495e; color:white; font-weight:bold; cursor: pointer;">✅ All Good</button>
+            <div style="display:flex; gap:8px; margin-bottom: 15px;">
+                <button onclick="setSeatStatus('sleep')" style="flex:1; padding:11px; border-radius:10px; border:1px solid var(--hairline); background:rgba(255,255,255,0.05); color:#d1d1d6; font-weight:bold; cursor: pointer;">💤 Sleeping</button>
+                <button onclick="setSeatStatus('skip')" style="flex:1; padding:11px; border-radius:10px; border:1px solid rgba(46,204,113,0.3); background:rgba(46,204,113,0.12); color:#58d68d; font-weight:bold; cursor: pointer;">✅ All Good</button>
             </div>
             
             <div id="view-main">
-                <div style="font-size:10px; color:#888; margin:0 0 5px 0; letter-spacing: 1px;">DRINKS</div>
+                <div style="font-size:10px; color:#8e8e93; margin:0 0 6px 0; letter-spacing: 1px; font-weight:700;">DRINKS</div>
                 <div class="menu-grid">
                     <button class="menu-item small" onclick="openGen('Water', 'water')">Water</button>
                     <button class="menu-item small" onclick="openHot('Coffee')">Coffee</button>
@@ -218,7 +358,7 @@
                     <button id="btn-mixer" class="menu-item small folder-btn" onclick="openSub('mixers', '🍋 Mixers')">Mixers ➔</button>
                     <button id="btn-alc" class="menu-item small folder-btn" onclick="openSub('alc', '🍷 Alcohol')">Alcohol ➔</button>
                 </div>
-                <div id="recent-others" style="display:flex; gap:5px; margin-top:10px; overflow-x:auto; width:100%; padding-bottom:5px;"></div>
+                <div id="recent-others" style="display:flex; gap:6px; margin-top:10px; overflow-x:auto; width:100%; padding-bottom:5px;"></div>
             </div>
             
             <div id="view-sub" style="display:none;">
@@ -230,12 +370,12 @@
 
         <div class="panel-footer">
             <button class="close-btn" onclick="closePanel()" style="margin-top:0;">SAVE & CLOSE</button>
-            <button onclick="clearSeat()" style="width:100%; background:none; color:#ff4757; border:none; margin-top:5px; font-size:11px; cursor: pointer; font-weight: bold;">Clear Entire Seat</button>
+            <button onclick="clearSeat()" style="width:100%; background:none; color:#ff6b6b; border:none; margin-top:4px; font-size:12px; cursor: pointer; font-weight: 700;">Clear Entire Seat</button>
         </div>
     </div>
 
     <script>
-      const statusTiers = {
+        const statusTiers = {
             AA: ["CK", "EXP", "PRO", "PLT", "GLD", "Non-Rev"],
             DL: ["360", "DM", "PM", "GM", "SM", "Non-Rev"],
             UA: ["GS", "1K", "PP", "PG", "PS", "Non-Rev"],
@@ -247,7 +387,7 @@
             container.innerHTML = '';
             statusTiers[currC].forEach(s => {
                 const b = document.createElement('button');
-                b.style.cssText = "flex: 1; min-width: 45px; padding: 8px 4px; border-radius: 6px; background: #34495e; color: white; border: none; font-weight: bold; font-size: 11px; cursor: pointer;";
+                b.style.cssText = "flex: 1; min-width: 48px; padding: 7px 6px; border-radius: 8px; background: rgba(241, 196, 15, 0.14); color: #f4d03f; border: 1px solid rgba(241, 196, 15, 0.32); font-weight: 700; font-size: 11px; cursor: pointer; white-space: nowrap;";
                 b.innerText = s;
                 b.onclick = () => addStatus(s);
                 container.appendChild(b);
@@ -272,6 +412,7 @@
         let mA = 7, mB = 5, mealNameA = "Meal A", mealNameB = "Meal B";
         let cQ = {c:0, sg:0, sw:0}, pItem = "";
         let currentHotDrink = "Coffee", pendingMixer = null, isReversed = false, startRow = 1, endRow = 4, cabinPattern = '1x2';
+        let isDecaf = false;
         
         let otherHistory = JSON.parse(localStorage.getItem('skyServeOthers')) || [];
 
@@ -314,25 +455,50 @@
         }
 
         function openLayoutMod() { 
-            document.getElementById('v-start').innerText = startRow; 
-            document.getElementById('v-end').innerText = endRow; 
+            document.getElementById('v-start').value = startRow; 
+            document.getElementById('v-end').value = endRow; 
             updatePatternUI(); 
             document.getElementById('mod-layout').classList.add('active'); 
             document.getElementById('overlay').style.display = 'block'; 
         }
 
+        function syncRows(changed) {
+            let s = parseInt(document.getElementById('v-start').value, 10);
+            let e = parseInt(document.getElementById('v-end').value, 10);
+            startRow = Math.max(1, Math.min(60, isNaN(s) ? 1 : s));
+            endRow = Math.max(1, Math.min(60, isNaN(e) ? startRow : e));
+            if (changed === 'start' && startRow > endRow) endRow = startRow;
+            if (changed === 'end' && endRow < startRow) startRow = endRow;
+            if (!changed && startRow > endRow) endRow = startRow;
+            document.getElementById('v-start').value = startRow;
+            document.getElementById('v-end').value = endRow;
+        }
+
         function adjStart(dir) { 
+            syncRows();
             startRow = Math.max(1, Math.min(60, startRow + dir)); 
             if (startRow > endRow) endRow = startRow; 
-            document.getElementById('v-start').innerText = startRow; 
-            document.getElementById('v-end').innerText = endRow;
+            document.getElementById('v-start').value = startRow; 
+            document.getElementById('v-end').value = endRow;
         }
 
         function adjEnd(dir) { 
+            syncRows();
             endRow = Math.max(1, Math.min(60, endRow + dir)); 
             if (endRow < startRow) startRow = endRow; 
-            document.getElementById('v-start').innerText = startRow; 
-            document.getElementById('v-end').innerText = endRow;
+            document.getElementById('v-start').value = startRow; 
+            document.getElementById('v-end').value = endRow;
+        }
+
+        function applyPreset(pat, start, end) {
+            haptic();
+            cabinPattern = pat;
+            startRow = start;
+            endRow = end;
+            document.getElementById('v-start').value = startRow;
+            document.getElementById('v-end').value = endRow;
+            closeMod();
+            render();
         }
 
         function setPattern(pat) { cabinPattern = pat; updatePatternUI(); }
@@ -347,7 +513,7 @@
             }); 
         }
         
-        function applyLayout() { closeMod(); render(); }
+        function applyLayout() { syncRows(); closeMod(); render(); }
 
         function render() {
             const container = document.getElementById('cabin-map'); if(!container) return; container.innerHTML = '';
@@ -367,7 +533,6 @@
                 seatLayout = ['A', 'B', 'C', 'aisle', 'D', 'E', 'F']; 
             }
             
-            // FIX: Flip the seat columns horizontally if the app is reversed
             if (isReversed) { seatLayout.reverse(); }
             
             rowNums.forEach(r => {
@@ -384,15 +549,12 @@
                         const s = document.createElement('div'); s.className = `seat ${extra}`; 
                         s.onclick = () => { haptic(); openP(id); };
                         
-                        // Separate the name and the badge so the badge never gets cut off
                         let displayName = d.name;
                         let badgeHTML = '';
                         
                         if (displayName.includes(' • ')) {
                             let nParts = displayName.split(' • ');
-                            displayName = nParts[0]; // Just the name
-                            
-                            // Notice the flex-shrink: 0 added here!
+                            displayName = nParts[0];
                             badgeHTML = `<span style="color: #111; background: var(--modifier); padding: 2px 5px; border-radius: 4px; font-size: 0.8em; margin-left: 6px; flex-shrink: 0; white-space: nowrap;">${nParts[1]}</span>`;
                         }
                         
@@ -418,7 +580,16 @@
             document.getElementById('overlay').style.display = 'block'; document.getElementById('order-panel').classList.add('open'); togMeal(); 
         }
 
-        function renderPanelOrders() { const l = document.getElementById('current-orders-list'); l.innerHTML = ''; data[selS].orders.forEach((o, i) => { const r = document.createElement('div'); r.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#222; padding:8px 12px; margin-bottom:4px; border-radius:6px; font-size:12px; border:1px solid #333;"; r.innerHTML = `<span>${o}</span> <button onclick="removeOrder(${i})" style="background:none; border:none; color:#ff4757; font-weight:bold; font-size:16px; padding:0 5px; cursor: pointer;">✖</button>`; l.appendChild(r); }); }
+        function renderPanelOrders() {
+            const l = document.getElementById('current-orders-list');
+            l.innerHTML = '';
+            data[selS].orders.forEach((o, i) => {
+                const r = document.createElement('div');
+                r.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:9px 12px; margin-bottom:6px; border-radius:10px; font-size:13px; border:1px solid var(--hairline); color:#f2f2f7;";
+                r.innerHTML = `<span>${o}</span> <button onclick="removeOrder(${i})" style="background:none; border:none; color:#ff6b6b; font-weight:bold; font-size:16px; padding:0 5px; cursor: pointer;">✖</button>`;
+                l.appendChild(r);
+            });
+        }
         
         function renderOthers() {
             const container = document.getElementById('recent-others'); container.innerHTML = '';
@@ -469,13 +640,41 @@
             } else addOrder(i); 
         }
 
+        function toggleDecaf() {
+            haptic();
+            isDecaf = !isDecaf;
+            const btn = document.getElementById('decaf-btn');
+            document.getElementById('hot-title').innerText = isDecaf ? "Decaf Coffee Prep" : "Coffee Prep";
+            if (isDecaf) {
+                btn.style.background = "rgba(230, 126, 34, 0.22)";
+                btn.style.color = "#f5b041";
+                btn.style.borderColor = "rgba(230, 126, 34, 0.5)";
+                btn.innerText = "✓ DECAF";
+            } else {
+                btn.style.background = "rgba(255, 255, 255, 0.06)";
+                btn.style.color = "#aaa";
+                btn.style.borderColor = "var(--hairline)";
+                btn.innerText = "DECAF";
+            }
+        }
+
         function openHot(t) { 
             currentHotDrink = t; 
+            isDecaf = false;
             cQ = {c:0, sg:0, sw:0}; 
             upC(); 
             document.getElementById('hot-title').innerText = t + " Prep"; 
             document.getElementById('hot-plain-btn').innerText = (t === 'Coffee') ? 'BLACK' : 'PLAIN'; 
             
+            const decafBtn = document.getElementById('decaf-btn');
+            if (decafBtn) {
+                decafBtn.style.display = (t === 'Coffee') ? 'block' : 'none';
+                decafBtn.style.background = "rgba(255, 255, 255, 0.06)";
+                decafBtn.style.color = "#aaa";
+                decafBtn.style.borderColor = "var(--hairline)";
+                decafBtn.innerText = "DECAF";
+            }
+
             const cbBtn = document.getElementById('cold-brew-btn');
             if (cbBtn) {
                 cbBtn.style.display = (currC === 'UA' && t === 'Coffee') ? 'block' : 'none';
@@ -497,9 +696,16 @@
         function upC() { document.getElementById('v-c').innerText = cQ.c; document.getElementById('v-sg').innerText = cQ.sg; document.getElementById('v-sw').innerText = cQ.sw; }
         
         function saveHotDrink(p) { 
-            let l = currentHotDrink;
-            if (p) { addOrder(l + ((currentHotDrink === 'Coffee') ? " (Black)" : " (Plain)")); } 
-            else { let opts = []; if(cQ.c) opts.push(cQ.c+' Cr'); if(cQ.sg) opts.push(cQ.sg+' Sug'); if(cQ.sw) opts.push(cQ.sw+' Swt'); addOrder(opts.length ? `${l} (${opts.join('/')})` : l); } 
+            let l = (currentHotDrink === 'Coffee' && isDecaf) ? 'Decaf Coffee' : currentHotDrink;
+            if (p) { 
+                addOrder(l + ((currentHotDrink === 'Coffee') ? " (Black)" : " (Plain)")); 
+            } else { 
+                let opts = []; 
+                if(cQ.c) opts.push(cQ.c+' Cr'); 
+                if(cQ.sg) opts.push(cQ.sg+' Sug'); 
+                if(cQ.sw) opts.push(cQ.sw+' Swt'); 
+                addOrder(opts.length ? `${l} (${opts.join('/')})` : l); 
+            } 
             closeMod(); 
         }
 
@@ -520,9 +726,21 @@
         
         function openGen(i, t) {
             pItem = i; const g = document.getElementById('gen-options'); g.innerHTML = ''; document.getElementById('gen-title').innerText = i;
-            if (t === 'liquor') { const dblBtn = document.createElement('button'); dblBtn.className = 'menu-item'; dblBtn.style.cssText = 'background:#8e44ad; width:100%; flex: 0 0 100%; margin-bottom: 6px; cursor: pointer;'; dblBtn.innerText = 'Make it a Double (x2)'; dblBtn.onclick = () => { pItem += " x2"; document.getElementById('gen-title').innerText = pItem; dblBtn.style.display = 'none'; }; g.appendChild(dblBtn); }
+            if (t === 'liquor') {
+                const dblBtn = document.createElement('button');
+                dblBtn.className = 'menu-item';
+                dblBtn.style.cssText = 'background:rgba(155,89,182,0.2); color:#c39bd3; border-color:rgba(155,89,182,0.38); width:100%; flex: 0 0 100%; margin-bottom: 4px; cursor: pointer;';
+                dblBtn.innerText = 'Make it a Double (x2)';
+                dblBtn.onclick = () => { pItem += " x2"; document.getElementById('gen-title').innerText = pItem; dblBtn.style.display = 'none'; };
+                g.appendChild(dblBtn);
+            }
             mods[t].forEach(m => { const b = document.createElement('button'); b.className = 'menu-item'; b.innerText = m; b.onclick = () => { if (m === 'Mixer') { pendingMixer = pItem; closeMod(); closeSub(); document.getElementById('p-title').innerText = `Select Mixer for ${pItem}`; document.getElementById('p-title').style.color = 'var(--modifier)'; } else if (m === 'Solo' || m === 'Neat') { addOrder(pItem); closeMod(); closeSub(); } else { addOrder(`${pItem} (${m})`); closeMod(); closeSub(); } }; g.appendChild(b); });
-            const cBtn = document.createElement('button'); cBtn.className = 'menu-item'; cBtn.style.background = '#c0392b'; cBtn.innerText = 'Cancel'; cBtn.onclick = () => { pendingMixer = null; closeMod(); }; g.appendChild(cBtn);
+            const cBtn = document.createElement('button');
+            cBtn.className = 'menu-item';
+            cBtn.style.cssText = 'background:rgba(231,76,60,0.18); color:#ec7063; border-color:rgba(231,76,60,0.35);';
+            cBtn.innerText = 'Cancel';
+            cBtn.onclick = () => { pendingMixer = null; closeMod(); };
+            g.appendChild(cBtn);
             document.getElementById('mod-gen').classList.add('active');
         }
 
