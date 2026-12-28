@@ -1,4 +1,4 @@
-const CACHE_NAME = 'galleyos-cache-v1.6';
+const CACHE_NAME = 'galleyos-cache-v1.61';
 
 // List all the files that the phone needs to save for offline use
 const urlsToCache = [
