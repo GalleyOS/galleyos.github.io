@@ -1,100 +1,398 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GalleyOS">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0d0d0f">
+    <link rel="manifest" href="/manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TDP Tracker V1.4</title>
     <style>
         :root {
-            --bg: #121212; --card: #1e1e1e; --text: #ffffff;
-            --accent: #3498db; --btn-gray: #3a3a3a; 
-            --safe: #2ecc71; --warn: #f1c40f; --danger: #e74c3c;
+            --bg: #0d0d0f;
+            --card: #1c1c1e;
+            --text: #f5f5f7;
+            --text-muted: #98989f;
+            --accent: #3498db;
+            --accent-bright: #5dade2;
+            --safe: #2ecc71;
+            --warn: #f1c40f;
+            --danger: #e74c3c;
+            --hairline: rgba(255, 255, 255, 0.08);
         }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 80px; user-select: none; }
-        .header { padding: 15px; background: var(--accent); text-align: center; font-weight: bold; font-size: 18px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .container { padding: 20px; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
-        
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 40px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Frosted Glass Header */
+        .header {
+            padding: 16px 15px;
+            background: rgba(24, 24, 27, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--hairline);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: 0.4px;
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--hairline);
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 900;
+            text-decoration: none;
+            position: absolute;
+            left: 15px;
+            transition: transform 0.1s ease;
+        }
+        .home-btn::after {
+            content: '✈';
+            position: absolute;
+            font-size: 9px;
+            bottom: -1px;
+            right: 2px;
+            opacity: 0.35;
+            transform: rotate(-45deg);
+        }
+        .home-btn:active { transform: scale(0.94); }
+
+        .faq-btn {
+            position: absolute;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--hairline);
+            color: #aaa;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .faq-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.14); }
+
+        .container {
+            padding: 18px 16px;
+            max-width: 420px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-sizing: border-box;
+        }
+
+        #trackerView {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
         /* Setup Gateway */
-        .setup-card { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; text-align: center; }
-        .instruction-text { font-size: 14px; color: #ccc; line-height: 1.5; margin-bottom: 20px; text-align: left; }
-        .time-input-wrapper { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 20px; }
-        .time-label { font-size: 16px; font-weight: bold; color: var(--safe); }
-        input[type="time"] { background: #111; border: 2px solid #555; color: white; padding: 15px; border-radius: 8px; font-size: 24px; font-weight: bold; text-align: center; width: 80%; outline: none; }
+        .setup-card {
+            background: var(--card);
+            border: 1px solid rgba(52, 152, 219, 0.32);
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+        }
+        .instruction-text {
+            font-size: 14px;
+            color: #d1d1d6;
+            line-height: 1.55;
+            margin-bottom: 22px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--hairline);
+            padding: 14px;
+            border-radius: 12px;
+        }
+        .time-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .time-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #58d68d;
+            text-transform: uppercase;
+        }
+        input[type="time"] {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: 800;
+            text-align: center;
+            width: 82%;
+            outline: none;
+            color-scheme: dark;
+            transition: border-color 0.15s ease;
+        }
         input[type="time"]:focus { border-color: var(--accent); }
 
         /* The Giant Timer */
-        .timer-card { background: var(--card); border: 2px solid #333; border-radius: 12px; padding: 30px 10px; text-align: center; transition: 0.3s; }
-        .timer-display { font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 5px; color: var(--safe); }
-        .timer-status { font-size: 14px; font-weight: bold; text-transform: uppercase; color: #aaa; letter-spacing: 1px; }
-        
+        .timer-card {
+            background: rgba(46, 204, 113, 0.08);
+            border: 1px solid rgba(46, 204, 113, 0.35);
+            border-radius: 18px;
+            padding: 28px 14px;
+            text-align: center;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .timer-display {
+            font-size: 54px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 6px;
+            color: var(--safe);
+            letter-spacing: 1px;
+        }
+        .timer-status {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #58d68d;
+            letter-spacing: 1.2px;
+        }
+
         /* Action Buttons */
-        .action-btn { width: 100%; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
-        .btn-start { background: var(--safe); color: #111; margin-top: 10px;}
-        .btn-log { background: var(--btn-gray); color: white; border: 1px solid #555; text-align: left; padding-left: 20px; }
-        .btn-log:active { background: #555; }
-        
+        .action-btn {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+        }
+        .action-btn:active { transform: scale(0.97); }
+
+        .btn-start {
+            background: var(--safe);
+            color: #09140d;
+            font-weight: 800;
+            box-shadow: 0 4px 16px rgba(46, 204, 113, 0.25);
+        }
+        .btn-log {
+            background: rgba(52, 152, 219, 0.14);
+            color: var(--accent-bright);
+            border-color: rgba(52, 152, 219, 0.3);
+            text-align: left;
+        }
+        .btn-log:active { background: rgba(52, 152, 219, 0.24); }
+
         /* Sections & Inputs */
-        .section-title { font-size: 14px; color: #888; text-transform: uppercase; margin-top: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
-        .log-list { background: var(--card); border-radius: 8px; padding: 10px; border: 1px solid #333; min-height: 50px; font-size: 14px; line-height: 1.6; }
-        .log-entry { display: flex; justify-content: space-between; border-bottom: 1px dashed #333; padding: 5px 0; }
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 6px;
+        }
+
+        .log-list {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 12px 14px;
+            border: 1px solid var(--hairline);
+            min-height: 48px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 7px 0;
+            color: #e5e5ea;
+        }
         .log-entry:last-child { border-bottom: none; }
-        .log-time { color: var(--accent); font-weight: bold; margin-left: 10px; }
-        
-        .notes-input { background: #111; border: 1px solid #333; color: white; padding: 12px; border-radius: 8px; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 80px; resize: vertical; outline: none; font-family: inherit; }
+        .log-time {
+            color: var(--accent-bright);
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .notes-input {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--hairline);
+            color: var(--text);
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 88px;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.15s ease;
+        }
         .notes-input:focus { border-color: var(--accent); }
 
         /* CYA Grid Styles */
+        .cya-card {
+            background: var(--card);
+            border: 1px solid var(--hairline);
+            border-radius: 16px;
+            padding: 14px;
+        }
         .cya-row { display: flex; gap: 6px; margin-bottom: 12px; }
-        .btn-mini { flex: 1; background: var(--btn-gray); border: 1px solid #444; color: white; border-radius: 6px; padding: 10px 4px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; transition: 0.2s; }
-        .btn-mini:active { background: var(--accent); border-color: var(--accent); }
-        .cya-label { font-size: 11px; color: #888; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .cya-row:last-child { margin-bottom: 0; }
+        .btn-mini {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--hairline);
+            color: #f2f2f7;
+            border-radius: 10px;
+            padding: 11px 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-mini:active {
+            transform: scale(0.95);
+            background: rgba(52, 152, 219, 0.22);
+            border-color: rgba(52, 152, 219, 0.45);
+            color: var(--accent-bright);
+        }
+        .cya-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
 
         /* End Controls */
-        .btn-email { background: var(--accent); color: white; margin-top: 10px; text-align: center; }
-        .btn-clear { background: transparent; border: 1px solid var(--danger); color: var(--danger); text-align: center; }
+        .btn-email {
+            background: var(--accent);
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.28);
+            margin-top: 4px;
+        }
+        .btn-clear {
+            background: rgba(231, 76, 60, 0.16);
+            border: 1px solid rgba(231, 76, 60, 0.35);
+            color: #ec7063;
+            text-align: center;
+        }
 
         /* Utility Class */
         .hidden { display: none !important; }
 
-        /* Mini Home Button */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111; padding: 15px; display: flex; justify-content: space-between; border-top: 1px solid #333; }
-        .home-btn { background: linear-gradient(135deg, #3498db, #2980b9); color: white; border: none; width: 42px; height: 42px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 22px; font-weight: 800; text-decoration: none; position: relative; overflow: hidden; }
-        .home-btn::after { content: '✈'; position: absolute; font-size: 14px; bottom: -3px; right: 2px; opacity: 0.3; transform: rotate(-45deg); }
-
-        /* FAQ Modal Class */
+        /* Frosted Glass FAQ Modal */
+        .faq-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            z-index: 90;
+        }
+        .faq-modal {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(28, 28, 30, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 90%;
+            max-width: 340px;
+            border-radius: 18px;
+            padding: 20px;
+            z-index: 110;
+            visibility: hidden;
+            opacity: 0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            transition: opacity 0.2s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
         #mod-faq.active { visibility: visible !important; opacity: 1 !important; }
     </style>
 </head>
 <body>
 
-    <div id="faq-overlay" style="position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.85); display: none; z-index: 90;" onclick="document.getElementById('mod-faq').classList.remove('active'); this.style.display='none';"></div>
+    <div id="faq-overlay" class="faq-overlay" onclick="document.getElementById('mod-faq').classList.remove('active'); this.style.display='none';"></div>
 
-    <div id="mod-faq" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; width: 90%; max-width: 340px; border-radius: 15px; padding: 20px; z-index: 110; visibility: hidden; opacity: 0; border: 2px solid #3498db; transition: 0.2s; max-height: 80vh; overflow-y: auto;">
-        <h3 style="color: #3498db; margin-top:0; text-align:center;">TDP FAQ</h3>
-        <div style="font-size: 13px; line-height: 1.5; margin-bottom: 15px; color: #ddd;">
-            <p><strong style="color:#2ecc71">⏱️ Start Time:</strong> Verify the exact legal start time with the flight deck. If the delay started 20 minutes ago, enter that time and the app will automatically catch the timer up.</p>
-            <p><strong style="color:#f39c12">⚠️ Warnings:</strong> The timer turns yellow at 90 mins (prep carts) and red at 120 mins (DOT limit).</p>
-            <p><strong style="color:#3498db">📝 Logging:</strong> Use the buttons to instantly timestamp DOT services. Type cabin conditions into the notes box.</p>
-            <p><strong style="color:#e74c3c">✉️ CYA Email:</strong> The email button bundles your entire timestamped log and notes into a draft for your personal or company records.</p>
+    <div id="mod-faq" class="faq-modal">
+        <h3 style="color: var(--accent-bright); margin-top:0; text-align:center;">TDP FAQ</h3>
+        <div style="font-size: 13px; line-height: 1.55; margin-bottom: 16px; color: #ddd;">
+            <p><strong style="color:#58d68d">⏱️ Start Time:</strong> Verify the exact legal start time with the flight deck. If the delay started 20 minutes ago, enter that time and the app will automatically catch the timer up.</p>
+            <p><strong style="color:#f4d03f">⚠️ Warnings:</strong> The timer turns yellow at 90 mins (prep carts) and red at 120 mins (DOT limit).</p>
+            <p><strong style="color:#5dade2">📝 Logging:</strong> Use the buttons to instantly timestamp DOT services. Type cabin conditions into the notes box.</p>
+            <p><strong style="color:#ec7063">✉️ CYA Email:</strong> The email button bundles your entire timestamped log and notes into a draft for your personal or company records.</p>
         </div>
-        <button onclick="document.getElementById('mod-faq').classList.remove('active'); document.getElementById('faq-overlay').style.display='none';" style="background: #3498db; padding: 12px; border-radius: 8px; border: none; font-weight: bold; width: 100%; color: white; cursor: pointer;">GOT IT</button>
+        <button class="action-btn btn-start" onclick="document.getElementById('mod-faq').classList.remove('active'); document.getElementById('faq-overlay').style.display='none';">GOT IT</button>
     </div>
 
-    <div class="header" style="display: flex; justify-content: center; align-items: center; position: relative;">
+    <div class="header">
+        <a href="../index.html" class="home-btn">G</a>
         <span>TDP Tracker</span>
-        <button onclick="document.getElementById('mod-faq').classList.add('active'); document.getElementById('faq-overlay').style.display='block';" style="position: absolute; right: 15px; background:none; border:1px solid #111; color:#111; border-radius:50%; width:26px; height:26px; font-size:12px; font-weight:bold; cursor:pointer;">?</button>
+        <button class="faq-btn" onclick="document.getElementById('mod-faq').classList.add('active'); document.getElementById('faq-overlay').style.display='block';">?</button>
     </div>
 
     <div class="container">
         
         <div id="setupView" class="setup-card">
             <div class="instruction-text">
-                <strong>⚠️ IMPORTANT:</strong> The DOT Tarmac Delay clock officially begins when the brakes are dropped (or door closed, per company manual). <br><br>
+                <strong>⚠️ IMPORTANT:</strong> The DOT Tarmac Delay clock officially begins when the brakes are dropped (or door closed, per company manual).<br><br>
                 Please verify the exact legal start time via your <strong>company app or with the flight deck</strong> before starting this tracker.
             </div>
             
             <div class="time-input-wrapper">
-                <div class="time-label">VERIFY START TIME:</div>
+                <div class="time-label">Verify Start Time</div>
                 <input type="time" id="manualTimeInput" required>
             </div>
 
@@ -114,9 +412,9 @@
                 <button class="action-btn btn-log" onclick="logEvent('🥤 Drink Service Initiated')">🥤 Log Drink Service</button>
             </div>
 
-            <!-- BRAND NEW CYA / COMPLIANCE GRID -->
+            <!-- CYA / COMPLIANCE GRID -->
             <div class="section-title">Compliance / CYA Log</div>
-            <div>
+            <div class="cya-card">
                 <div class="cya-label">🌡️ Cabin Temp</div>
                 <div class="cya-row">
                     <button class="btn-mini" onclick="logEvent('Cabin Temp Checked: Comfortable')">Comfortable</button>
@@ -145,8 +443,7 @@
             </div>
 
             <div class="section-title">Event Log</div>
-            <div class="log-list" id="eventLog">
-                </div>
+            <div class="log-list" id="eventLog"></div>
 
             <div class="section-title">Flight Notes</div>
             <textarea id="tdpNotes" class="notes-input" placeholder="Any additional notes..." oninput="saveNotes()"></textarea>
@@ -155,10 +452,6 @@
             <button class="action-btn btn-clear" onclick="clearTracker()">RESET FOR NEXT LEG</button>
         </div>
 
-    </div>
-
-    <div class="bottom-nav">
-        <a href="../index.html" class="home-btn">G</a>
     </div>
 
     <script>
@@ -180,8 +473,8 @@
             const diff = now - tdpData.startTime;
             
             if (diff < 0) {
-                 document.getElementById('timeDisplay').innerText = "00:00:00";
-                 return;
+                document.getElementById('timeDisplay').innerText = "00:00:00";
+                return;
             }
 
             const hours = Math.floor(diff / 3600000);
@@ -199,20 +492,23 @@
             const statusText = document.getElementById('statusText');
 
             if (minutes >= 120 || hours >= 2) {
-                timerCard.style.borderColor = "var(--danger)";
+                timerCard.style.borderColor = "rgba(231, 76, 60, 0.55)";
+                timerCard.style.background = "rgba(231, 76, 60, 0.14)";
                 timeDisplay.style.color = "var(--danger)";
                 statusText.innerText = "DOT VIOLATION LIMIT (120 MIN)";
-                statusText.style.color = "var(--danger)";
+                statusText.style.color = "#ec7063";
             } else if (minutes >= 90 || hours >= 1 && minutes >= 30) {
-                timerCard.style.borderColor = "var(--warn)";
+                timerCard.style.borderColor = "rgba(241, 196, 15, 0.5)";
+                timerCard.style.background = "rgba(241, 196, 15, 0.12)";
                 timeDisplay.style.color = "var(--warn)";
                 statusText.innerText = "PREP CARTS (90 MIN WARNING)";
-                statusText.style.color = "var(--warn)";
+                statusText.style.color = "#f4d03f";
             } else {
-                timerCard.style.borderColor = "#333";
+                timerCard.style.borderColor = "rgba(46, 204, 113, 0.35)";
+                timerCard.style.background = "rgba(46, 204, 113, 0.08)";
                 timeDisplay.style.color = "var(--safe)";
                 statusText.innerText = "TARMAC DELAY ACTIVE";
-                statusText.style.color = "var(--safe)";
+                statusText.style.color = "#58d68d";
             }
         }
 
@@ -228,7 +524,7 @@
             today.setHours(hours, minutes, 0, 0);
 
             if (today.getTime() > Date.now()) {
-                 today.setDate(today.getDate() - 1);
+                today.setDate(today.getDate() - 1);
             }
 
             if (confirm(`Lock in ${manualTime} as the official start time?`)) {
@@ -261,8 +557,8 @@
             const logDiv = document.getElementById('eventLog');
             logDiv.innerHTML = '';
             
-            if(tdpData.logs.length === 0) {
-                logDiv.innerHTML = '<div style="color:#555; text-align:center;">No events logged yet.</div>';
+            if (tdpData.logs.length === 0) {
+                logDiv.innerHTML = '<div style="color:#636366; text-align:center; padding:8px 0;">No events logged yet.</div>';
             } else {
                 // To keep the newest events at the top, we reverse the logs for display
                 [...tdpData.logs].reverse().forEach(log => {
@@ -302,7 +598,7 @@
 
         function clearTracker() {
             // The fail-safe double check
-            if(confirm("Did you email these notes to yourself? Clicking OK will permanently delete this log.")) {
+            if (confirm("Did you email these notes to yourself? Clicking OK will permanently delete this log.")) {
                 tdpData = { startTime: null, logs: [], notes: "" };
                 localStorage.removeItem('galleyos_tdp');
                 clearInterval(timerInterval);
@@ -311,8 +607,9 @@
                 document.getElementById('tdpNotes').value = "";
                 
                 document.getElementById('timeDisplay').style.color = "var(--safe)";
-                document.getElementById('timerCard').style.borderColor = "#333";
-                document.getElementById('statusText').style.color = "#aaa";
+                document.getElementById('timerCard').style.borderColor = "rgba(46, 204, 113, 0.35)";
+                document.getElementById('timerCard').style.background = "rgba(46, 204, 113, 0.08)";
+                document.getElementById('statusText').style.color = "#58d68d";
                 
                 document.getElementById('trackerView').classList.add('hidden');
                 document.getElementById('setupView').classList.remove('hidden');
@@ -338,6 +635,15 @@
             updateDisplay();
             timerInterval = setInterval(updateDisplay, 1000);
         }
+    </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js')
+          .then(reg => console.log('Service Worker Registered!', reg))
+          .catch(err => console.log('Service Worker Failed!', err));
+      });
+    }
     </script>
 </body>
 </html>
