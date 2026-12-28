@@ -5,149 +5,457 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="GalleyOS">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#0d0d0f">
+    <link rel="manifest" href="/manifest.json">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta charset="UTF-8">
     <title>GalleyOS Briefing</title>
     <style>
-        /* Mini Home Button */
-        .home-btn {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
-            border: none;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
+        :root {
+            --bg: #0d0d0f;
+            --card: #1c1c1e;
+            --text: #f5f5f7;
+            --text-muted: #98989f;
+            --accent: #3498db;
+            --accent-bright: #5dade2;
+            --safe: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --hairline: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 95px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Frosted Glass Header */
+        .header {
+            padding: 16px 15px;
+            background: rgba(24, 24, 27, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--hairline);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 22px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
             font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--hairline);
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 900;
             text-decoration: none;
-            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
-            position: relative;
-            overflow: hidden;
+            position: absolute;
+            left: 15px;
+            transition: transform 0.1s ease;
         }
         .home-btn::after {
             content: '✈';
             position: absolute;
-            font-size: 14px;
-            bottom: -3px;
+            font-size: 9px;
+            bottom: -1px;
             right: 2px;
-            opacity: 0.3;
+            opacity: 0.35;
             transform: rotate(-45deg);
         }
-        :root {
-            --bg: #121212; --card: #1e1e1e; --text: #ffffff;
-            --accent: #3498db; --empty: #2a2a2a; --btn-gray: #3a3a3a; 
-            --warning: #f39c12; --danger: #e74c3c;
+        .home-btn:active { transform: scale(0.94); }
+
+        .faq-btn {
+            position: absolute;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--hairline);
+            color: #aaa;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background 0.15s ease;
         }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 80px; user-select: none; }
-        
-        .header { padding: 15px; background: var(--accent); text-align: center; font-weight: bold; font-size: 18px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+        .faq-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.14); }
 
         /* Page Sliding System */
-        .page { display: none; padding: 20px; animation: fadeIn 0.3s ease; max-width: 400px; margin: 0 auto; }
+        .page {
+            display: none;
+            padding: 18px 16px;
+            animation: fadeIn 0.22s ease;
+            max-width: 420px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
         .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .section-title { font-size: 14px; color: #888; text-transform: uppercase; margin: 20px 0 10px 0; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 6px;
+        }
         .section-title:first-child { margin-top: 0; }
 
-        /* Text Inputs */
-        .input-row { display: flex; gap: 10px; margin-bottom: 10px; }
-        .input-box { flex: 1; background: var(--card); border: 1px solid #333; color: white; padding: 12px; border-radius: 8px; font-size: 16px; outline: none; width: 100%; box-sizing: border-box; }
-        .input-box::placeholder { color: #555; }
+        /* Text Inputs & Selects */
+        .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .input-box {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--hairline);
+            color: var(--text);
+            padding: 12px 13px;
+            border-radius: 11px;
+            font-size: 15px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.15s ease;
+        }
+        .input-box::placeholder { color: #636366; }
         .input-box:focus { border-color: var(--accent); }
 
+        select.input-box {
+            appearance: none;
+            -webkit-appearance: none;
+            color-scheme: dark;
+            background-color: var(--card);
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%2398989f" height="22" viewBox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 34px;
+        }
+
         /* Checkbox Styling */
-        .check-row { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; color: white; font-size: 16px; font-weight: 500; cursor: pointer; background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid #333; }
-        .check-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--card);
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--hairline);
+            transition: background 0.15s ease;
+        }
+        .check-row:active { background: rgba(255, 255, 255, 0.08); }
+        .check-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
 
         /* Add FA Button */
-        .add-btn { background: transparent; border: 1px dashed #555; color: #888; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.2s; margin-bottom: 10px; }
-        .add-btn:active { background: #333; }
+        .add-btn {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px dashed rgba(52, 152, 219, 0.4);
+            color: var(--accent-bright);
+            padding: 12px;
+            border-radius: 11px;
+            width: 100%;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+            margin-bottom: 10px;
+        }
+        .add-btn:active { transform: scale(0.97); background: rgba(52, 152, 219, 0.2); }
 
-        /* Native Spinners */
-        select.input-box { appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat: no-repeat; background-position-x: 95%; background-position-y: center; }
+        /* Turbli Pill */
+        .turbli-btn {
+            color: var(--accent-bright);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(52, 152, 219, 0.15);
+            padding: 4px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(52, 152, 219, 0.35);
+            letter-spacing: 0;
+            text-transform: none;
+        }
 
         /* Steppers for Pax */
-        .item-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 15px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #333; }
-        .item-name { font-size: 16px; font-weight: 500; }
-        .stepper { display: flex; align-items: center; gap: 15px; }
-        .step-btn { background: var(--btn-gray); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; }
-        .count-display { font-size: 18px; font-weight: bold; width: 20px; text-align: center; color: var(--accent); }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 14px;
+            border: 1px solid var(--hairline);
+        }
+        .item-name { font-size: 15px; font-weight: 600; color: var(--text); }
+        .stepper { display: flex; align-items: center; gap: 12px; }
+        .step-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 19px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .step-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.18); }
+        .count-display {
+            font-size: 18px;
+            font-weight: 800;
+            width: 24px;
+            text-align: center;
+            color: var(--accent-bright);
+        }
 
         /* Notes Area */
-        textarea { width: 100%; height: 80px; background: var(--card); border: 1px solid #333; color: white; padding: 12px; border-radius: 8px; font-size: 16px; outline: none; resize: none; box-sizing: border-box; margin-bottom: 10px; }
-        
+        textarea {
+            width: 100%;
+            height: 86px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--hairline);
+            color: var(--text);
+            padding: 12px 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            font-family: inherit;
+            transition: border-color 0.15s ease;
+        }
+        textarea::placeholder { color: #636366; }
+        textarea:focus { border-color: var(--accent); }
+
         /* Dashboard Summary Styles */
-        .dash-card { background: var(--card); border-radius: 8px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; }
-        .dash-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 16px; border-bottom: 1px dashed #333; padding-bottom: 8px; min-height: 24px; }
+        .dash-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--hairline);
+        }
+        .dash-edit-tag {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--accent-bright);
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .dash-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+            font-size: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 9px;
+            min-height: 22px;
+        }
         .dash-row:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
-        .dash-label { color: #888; }
-        .dash-value { font-weight: bold; color: white; text-align: right; }
-        .dash-value.accent { color: var(--accent); }
+        .dash-label { color: var(--text-muted); font-size: 14px; }
+        .dash-value { font-weight: 700; color: var(--text); text-align: right; }
+        .dash-value.accent { color: var(--accent-bright); }
         .dash-row.clickable { cursor: pointer; }
         .dash-row.clickable:active { opacity: 0.7; }
 
         /* Action Buttons */
-        .clear-btn { width: 100%; padding: 15px; background: transparent; font-size: 16px; font-weight: bold; border-radius: 8px; margin-top: 10px; cursor: pointer; transition: 0.2s; }
-        .btn-keep { border: 1px solid var(--warning); color: var(--warning); }
-        .btn-keep:active { background: var(--warning); color: #111; }
-        .btn-nuke { border: 1px solid var(--danger); color: var(--danger); }
-        .btn-nuke:active { background: var(--danger); color: white; }
+        .email-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.28);
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+        .email-btn:active { transform: scale(0.97); opacity: 0.92; }
 
-        /* Navigation */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111; padding: 15px; display: flex; justify-content: space-between; border-top: 1px solid #333; }
-        .nav-btn { background: var(--btn-gray); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 14px; }
-        .nav-btn.next { background: var(--accent); }
+        .clear-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 12px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+            box-sizing: border-box;
+        }
+        .clear-btn:active { transform: scale(0.97); }
+        .btn-keep {
+            background: rgba(243, 156, 18, 0.14);
+            border: 1px solid rgba(243, 156, 18, 0.35);
+            color: #f5b041;
+        }
+        .btn-nuke {
+            background: rgba(231, 76, 60, 0.16);
+            border: 1px solid rgba(231, 76, 60, 0.35);
+            color: #ec7063;
+        }
 
-        /* FAQ Modal Class */
+        /* Frosted Glass Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(24, 24, 27, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            padding: 12px 16px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--hairline);
+            z-index: 5;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--hairline);
+            color: var(--text);
+            padding: 12px 22px;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .nav-btn:active { transform: scale(0.96); }
+        .nav-btn.next {
+            background: var(--accent);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: white;
+            margin-left: auto;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Frosted Glass FAQ Modal */
+        .faq-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            z-index: 90;
+        }
+        .faq-modal {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(28, 28, 30, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 90%;
+            max-width: 340px;
+            border-radius: 18px;
+            padding: 20px;
+            z-index: 110;
+            visibility: hidden;
+            opacity: 0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            transition: opacity 0.2s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
         #mod-faq.active { visibility: visible !important; opacity: 1 !important; }
+        .faq-close-btn {
+            background: var(--safe);
+            color: #09140d;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            font-size: 14px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(46, 204, 113, 0.25);
+        }
     </style>
 </head>
 <body>
 
-    <div id="faq-overlay" style="position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.85); display: none; z-index: 90;" onclick="document.getElementById('mod-faq').classList.remove('active'); this.style.display='none';"></div>
+    <div id="faq-overlay" class="faq-overlay" onclick="document.getElementById('mod-faq').classList.remove('active'); this.style.display='none';"></div>
 
-    <div id="mod-faq" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; width: 90%; max-width: 340px; border-radius: 15px; padding: 20px; z-index: 110; visibility: hidden; opacity: 0; border: 2px solid #3498db; transition: 0.2s; max-height: 80vh; overflow-y: auto;">
-        <h3 style="color: #3498db; margin-top:0; text-align:center;">App Features FAQ</h3>
-        <div style="font-size: 13px; line-height: 1.5; margin-bottom: 15px; color: #ddd;">
-            <p><strong style="color:#2ecc71">🔐 Door Code:</strong> On the Dashboard, the code is hidden. Tap the text to reveal it.</p>
-            <p><strong style="color:#f39c12">⚠️ MELs & Catering:</strong> Check the boxes on page 2 to reveal text areas for broken items or missing food. These highlight on your dashboard.</p>
-            <p><strong style="color:#3498db">✉️ CYA Notes:</strong> The "Email Notes" button grabs your flight info, crew names, and notes, and builds an email draft for your records.</p>
-            <p><strong style="color:#e74c3c">🔄 Reset Buttons:</strong> Use "Keep Crew" to clear the board but save your FA/Pilot names for the next leg. Use "Clear Everything" for a new trip.</p>
-            <p><strong style="color:#888">👥 Add FAs:</strong> Tap "+ ADD ANOTHER FA" on the first page to add more crew members for larger aircraft.</p>
+    <div id="mod-faq" class="faq-modal">
+        <h3 style="color: var(--accent-bright); margin-top:0; text-align:center;">App Features FAQ</h3>
+        <div style="font-size: 13px; line-height: 1.55; margin-bottom: 16px; color: #ddd;">
+            <p><strong style="color:#58d68d">🔐 Door Code:</strong> On the Dashboard, the code is hidden. Tap the text to reveal it.</p>
+            <p><strong style="color:#f5b041">⚠️ MELs & Catering:</strong> Check the boxes on page 2 to reveal text areas for broken items or missing food. These highlight on your dashboard.</p>
+            <p><strong style="color:#5dade2">✉️ CYA Notes:</strong> The "Email Notes" button grabs your flight info, crew names, and notes, and builds an email draft for your records.</p>
+            <p><strong style="color:#ec7063">🔄 Reset Buttons:</strong> Use "Keep Crew" to clear the board but save your FA/Pilot names for the next leg. Use "Clear Everything" for a new trip.</p>
+            <p><strong style="color:#aaa">👥 Add FAs:</strong> Tap "+ ADD ANOTHER FA" on the first page to add more crew members for larger aircraft.</p>
         </div>
-        <button onclick="document.getElementById('mod-faq').classList.remove('active'); document.getElementById('faq-overlay').style.display='none';" style="background: #3498db; padding: 12px; border-radius: 8px; border: none; font-weight: bold; width: 100%; color: white; cursor: pointer;">GOT IT</button>
+        <button class="faq-close-btn" onclick="document.getElementById('mod-faq').classList.remove('active'); document.getElementById('faq-overlay').style.display='none';">GOT IT</button>
     </div>
 
     <div class="header" id="app-header">
+        <a href="../index.html" class="home-btn">G</a>
         <span id="header-text">1. Crew & Setup</span>
-        <button onclick="document.getElementById('mod-faq').classList.add('active'); document.getElementById('faq-overlay').style.display='block';" style="position: absolute; right: 15px; background:none; border:1px solid #111; color:#111; border-radius:50%; width:26px; height:26px; font-size:12px; font-weight:bold; cursor:pointer;">?</button>
+        <button class="faq-btn" onclick="document.getElementById('mod-faq').classList.add('active'); document.getElementById('faq-overlay').style.display='block';">?</button>
     </div>
 
     <div id="page-1" class="page active">
         <div class="section-title">Flight Info</div>
         <div class="input-row">
-            <input type="text" class="input-box" id="fltNum" placeholder="Flight No">
-            <input type="text" class="input-box" id="route" placeholder="Route">
+            <input type="text" class="input-box" id="fltNum" placeholder="Flight No" autocorrect="off" spellcheck="false">
+            <input type="text" class="input-box" id="route" placeholder="Route" autocorrect="off" spellcheck="false" autocapitalize="characters">
         </div>
 
         <div class="section-title">Crew Names</div>
         <div class="input-row">
-            <input type="text" class="input-box" id="captName" placeholder="Captain">
-            <input type="text" class="input-box" id="foName" placeholder="First Officer">
+            <input type="text" class="input-box" id="captName" placeholder="Captain" autocorrect="off" spellcheck="false" autocapitalize="words">
+            <input type="text" class="input-box" id="foName" placeholder="First Officer" autocorrect="off" spellcheck="false" autocapitalize="words">
         </div>
         
         <div id="fa-list">
-            <input type="text" class="input-box fa-input" placeholder="FA 1" style="margin-bottom: 10px;">
+            <input type="text" class="input-box fa-input" placeholder="FA 1" autocorrect="off" spellcheck="false" autocapitalize="words" style="margin-bottom: 10px;">
         </div>
         <button class="add-btn" onclick="addFA()">+ ADD ANOTHER FA</button>
         
         <div class="section-title">Security</div>
-        <input type="text" class="input-box" id="doorCode" placeholder="Flight Deck Code / Signal">
+        <input type="text" class="input-box" id="doorCode" placeholder="Flight Deck Code / Signal" autocorrect="off" spellcheck="false">
     </div>
 
     <div id="page-2" class="page">
@@ -157,9 +465,9 @@
             <select id="fltMins" class="input-box"></select>
         </div>
         
-        <div class="section-title" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div class="section-title" style="display: flex; justify-content: space-between; align-items: center;">
             <span>Weather & Flow</span>
-            <a href="https://turbli.com" target="_blank" style="color: white; text-decoration: none; font-size: 10px; background: var(--btn-gray); padding: 4px 8px; border-radius: 4px; border: 1px solid #444; letter-spacing: 0;">Check Turbli ↗</a>
+            <a href="https://turbli.com" target="_blank" class="turbli-btn">Check Turbli ↗</a>
         </div>
         <textarea id="wxNotes" placeholder="Weather & Delays"></textarea>
 
@@ -169,14 +477,13 @@
             <input type="checkbox" id="chkMel" onchange="toggleBox('melBox', 'chkMel')">
             Cabin MELs
         </label>
-        <textarea id="melBox" placeholder="List broken items or MELs" style="display: none; border-color: var(--warning);"></textarea>
+        <textarea id="melBox" placeholder="List broken items or MELs" style="display: none; border-color: rgba(243, 156, 18, 0.5);"></textarea>
 
         <label class="check-row">
             <input type="checkbox" id="chkCat" onchange="toggleBox('catBox', 'chkCat')">
             Catering Issues
         </label>
-        <textarea id="catBox" placeholder="List catering shortages or issues" style="display: none; border-color: var(--warning);"></textarea>
-
+        <textarea id="catBox" placeholder="List catering shortages or issues" style="display: none; border-color: rgba(243, 156, 18, 0.5);"></textarea>
     </div>
 
     <div id="page-3" class="page">
@@ -224,15 +531,14 @@
         <div class="section-title" style="margin-top: 20px;">Flight Documentation</div>
         <textarea id="cyaNotes" placeholder="Write any notes here that may need to be called upon at a later date."></textarea>
         
-        <button class="nav-btn" style="width: 100%; margin-bottom: 25px; background: #3498db; color: white;" onclick="emailNotes()">✉️ EMAIL NOTES TO MYSELF</button>
+        <button class="email-btn" onclick="emailNotes()">✉️ EMAIL NOTES TO MYSELF</button>
 
         <div class="section-title">Turnaround</div>
         <button class="clear-btn btn-keep" onclick="clearBoard(true)">RESET BOARD (KEEP CREW)</button>
         <button class="clear-btn btn-nuke" onclick="clearBoard(false)">CLEAR EVERYTHING</button>
     </div>
 
-   <div class="bottom-nav">
-        <a href="../index.html" id="btn-home" class="home-btn" style="display: flex;">G</a>
+    <div class="bottom-nav">
         <button class="nav-btn" id="btn-prev" onclick="changePage(-1)" style="display: none;">BACK</button>
         <button class="nav-btn next" id="btn-next" onclick="changePage(1)">NEXT</button>
     </div>
@@ -269,6 +575,9 @@
             newInput.type = 'text';
             newInput.className = 'input-box fa-input';
             newInput.placeholder = `FA ${currentCount + 1}`;
+            newInput.setAttribute('autocorrect', 'off');
+            newInput.setAttribute('spellcheck', 'false');
+            newInput.setAttribute('autocapitalize', 'words');
             newInput.style.marginBottom = '10px';
             list.appendChild(newInput);
         }
@@ -324,11 +633,11 @@
             document.getElementById('header-text').innerText = titles[currentPage-1];
             
             document.getElementById('btn-prev').style.display = currentPage === 1 ? 'none' : 'block';
-            document.getElementById('btn-home').style.display = currentPage === 1 ? 'flex' : 'none';
             
             const nextBtn = document.getElementById('btn-next');
             nextBtn.style.display = 'block';
             nextBtn.innerText = currentPage === 3 ? "FINISH" : "NEXT";
+            window.scrollTo(0, 0);
         }
 
         // Page Navigation
@@ -339,7 +648,6 @@
             document.getElementById('header-text').innerText = titles[currentPage-1];
             
             document.getElementById('btn-prev').style.display = currentPage === 1 ? 'none' : 'block';
-            document.getElementById('btn-home').style.display = currentPage === 1 ? 'flex' : 'none';
             
             const nextBtn = document.getElementById('btn-next');
             
@@ -350,6 +658,7 @@
                 nextBtn.style.display = 'block';
                 nextBtn.innerText = currentPage === 3 ? "FINISH" : "NEXT";
             }
+            window.scrollTo(0, 0);
         }
 
         // Build the read-only dashboard
@@ -377,13 +686,13 @@
             }
             
             let html = `
-                <div class="dash-card" onclick="changePageTo(2)">
-                    <div style="font-size:10px; color:var(--accent); margin-bottom:5px;">EDIT FACTS ✎</div>
+                <div class="dash-card" onclick="changePageTo(2)" style="cursor:pointer;">
+                    <div class="dash-edit-tag">EDIT FACTS ✎</div>
                     <div class="dash-row"><span class="dash-label">Flight Time:</span><span class="dash-value">${timeStr}</span></div>
                 </div>
 
                 <div class="dash-card">
-                    <div onclick="changePageTo(1)" style="font-size:10px; color:var(--accent); margin-bottom:5px;">EDIT CREW ✎</div>
+                    <div onclick="changePageTo(1)" class="dash-edit-tag" style="cursor:pointer;">EDIT CREW ✎</div>
                     <div class="dash-row"><span class="dash-label">Captain:</span><span class="dash-value">${capt}</span></div>
                     <div class="dash-row"><span class="dash-label">First Officer:</span><span class="dash-value">${fo}</span></div>
                     ${faHtml}
@@ -414,11 +723,11 @@
             const gen = document.getElementById('genNotes').value;
             
             if (wx || (melChk && mel) || (catChk && cat) || gen) {
-                html += `<div class="dash-card" onclick="changePageTo(2)">`;
-                if (wx) html += `<div style="color:#888; font-size:12px; margin-bottom:4px; margin-top:10px;">WEATHER / FLOW</div><div style="margin-bottom:10px;">${wx}</div>`;
-                if (melChk && mel) html += `<div style="color:var(--warning); font-size:12px; margin-bottom:4px; margin-top:10px;">CABIN MEL</div><div style="margin-bottom:10px;">${mel}</div>`;
-                if (catChk && cat) html += `<div style="color:var(--warning); font-size:12px; margin-bottom:4px; margin-top:10px;">CATERING</div><div style="margin-bottom:10px;">${cat}</div>`;
-                if (gen) html += `<div style="color:#888; font-size:12px; margin-bottom:4px; margin-top:10px;">GENERAL NOTES</div><div style="margin-bottom:10px;">${gen}</div>`;
+                html += `<div class="dash-card" onclick="changePageTo(2)" style="cursor:pointer;">`;
+                if (wx) html += `<div style="color:var(--text-muted); font-size:11px; font-weight:700; letter-spacing:0.8px; margin-bottom:4px; margin-top:8px;">WEATHER / FLOW</div><div style="margin-bottom:10px; font-size:14px; color:#e5e5ea;">${wx}</div>`;
+                if (melChk && mel) html += `<div style="color:#f5b041; font-size:11px; font-weight:700; letter-spacing:0.8px; margin-bottom:4px; margin-top:8px;">CABIN MEL</div><div style="margin-bottom:10px; font-size:14px; color:#e5e5ea;">${mel}</div>`;
+                if (catChk && cat) html += `<div style="color:#f5b041; font-size:11px; font-weight:700; letter-spacing:0.8px; margin-bottom:4px; margin-top:8px;">CATERING</div><div style="margin-bottom:10px; font-size:14px; color:#e5e5ea;">${cat}</div>`;
+                if (gen) html += `<div style="color:var(--text-muted); font-size:11px; font-weight:700; letter-spacing:0.8px; margin-bottom:4px; margin-top:8px;">GENERAL NOTES</div><div style="margin-bottom:6px; font-size:14px; color:#e5e5ea;">${gen}</div>`;
                 html += `</div>`;
             }
 
@@ -456,7 +765,7 @@
                 
                 // 5. Reset FA inputs if total nuke
                 if(!keepCrew) {
-                    document.getElementById('fa-list').innerHTML = '<input type="text" class="input-box fa-input" placeholder="FA 1" style="margin-bottom: 10px;">';
+                    document.getElementById('fa-list').innerHTML = '<input type="text" class="input-box fa-input" placeholder="FA 1" autocorrect="off" spellcheck="false" autocapitalize="words" style="margin-bottom: 10px;">';
                 }
                 
                 // 6. Reset Pax Steppers
@@ -472,7 +781,6 @@
                 document.getElementById('header-text').innerText = titles[0];
                 
                 document.getElementById('btn-prev').style.display = 'none';
-                document.getElementById('btn-home').style.display = 'flex';
                 
                 const nextBtn = document.getElementById('btn-next');
                 nextBtn.style.display = 'block';
@@ -481,6 +789,15 @@
                 window.scrollTo(0, 0);
             }
         }
+    </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js')
+          .then(reg => console.log('Service Worker Registered!', reg))
+          .catch(err => console.log('Service Worker Failed!', err));
+      });
+    }
     </script>
 </body>
 </html>
